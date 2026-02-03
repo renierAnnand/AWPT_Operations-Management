@@ -659,14 +659,14 @@ def page_employees():
                 phone = c2.text_input("Phone")
                 st.markdown("**📘 Passport**")
                 c1, c2, c3 = st.columns(3)
-                pn      = c1.text_input("Number")
-                pid_txt = c2.text_input("Issue (YYYY-MM-DD)")
-                ped_txt = c3.text_input("Expiry (YYYY-MM-DD)")
+                pn      = c1.text_input("Passport No.")
+                pid_txt = c2.text_input("Passport Issue Date")
+                ped_txt = c3.text_input("Passport Expiry Date")
                 p_up    = st.file_uploader("Passport copy", type=["pdf","jpg","jpeg","png"], key="p_up")
                 st.markdown("**📗 Iqama**")
                 c1, c2, c3 = st.columns(3)
-                iqn     = c1.text_input("Number")
-                iqe_txt = c2.text_input("Expiry (YYYY-MM-DD)")
+                iqn     = c1.text_input("Iqama No.")
+                iqe_txt = c2.text_input("Iqama Expiry Date")
                 sn      = c3.text_input("Sponsor")
                 iq_up   = st.file_uploader("Iqama copy", type=["pdf","jpg","jpeg","png"], key="iq_up")
                 ok = st.form_submit_button("Create", type="primary")
@@ -837,7 +837,7 @@ def page_assignments():
     st.divider()
     st.subheader("All Assignments")
     c1, c2, c3 = st.columns(3)
-    f_status  = c1.selectbox("Status",   ["All","planned","active","checked_out","transferred"])
+    f_status  = c1.selectbox("Status",   ["All","planned","active","checked_out","transferred"], key="asgn_filter_status")
     bld_names = [b.building_name_en for b in session.query(Building).all()]
     f_bld     = c2.selectbox("Building", ["All"] + bld_names)
     f_emp     = c3.text_input("Employee search")
@@ -873,9 +873,9 @@ def page_assignments():
                 asgn = session.get(Assignment, upd_id)
                 statuses = ["planned","active","checked_out","transferred"]
                 c1, c2, c3 = st.columns(3)
-                ns  = c1.selectbox("New Status", statuses, index=statuses.index(asgn.status))
-                mod = c2.date_input("Move-out Date", value=asgn.move_out_date or today)
-                nu  = c3.text_input("Notes", value=asgn.notes or "")
+                ns  = c1.selectbox("New Status", statuses, index=statuses.index(asgn.status), key="asgn_upd_status")
+                mod = c2.date_input("Move-out Date", value=asgn.move_out_date or today, key="asgn_upd_moveout")
+                nu  = c3.text_input("Notes", value=asgn.notes or "", key="asgn_upd_notes")
                 if st.button("💾 Save Update", type="primary"):
                     if ns == "active" and asgn.status != "active":
                         unit = session.get(Unit, asgn.unit_id)
@@ -1015,11 +1015,10 @@ def page_maintenance():
 
     # ── Filters ──
     st.divider()
-    st.subheading_used = False
     st.subheader("All Tickets")
     c1, c2, c3 = st.columns(3)
-    f_status = c1.selectbox("Status", ["All","open","in_progress","closed"])
-    f_prio   = c2.selectbox("Priority", ["All","urgent","high","med","low"])
+    f_status = c1.selectbox("Filter Status", ["All","open","in_progress","closed"], key="maint_filter_status")
+    f_prio   = c2.selectbox("Priority", ["All","urgent","high","med","low"], key="maint_filter_prio")
     bld_names = [b.building_name_en for b in session.query(Building).all()]
     f_bld    = c3.selectbox("Building", ["All"] + bld_names)
 
@@ -1056,9 +1055,9 @@ def page_maintenance():
                 ticket = session.get(MaintenanceTicket, upd_id)
                 statuses  = ["open","in_progress","closed"]
                 c1, c2 = st.columns(2)
-                ns  = c1.selectbox("Status", statuses, index=statuses.index(ticket.status))
-                nv  = c2.text_input("Vendor", value=ticket.vendor or "")
-                nc  = st.text_input("Cost (SAR)", value=str(ticket.cost) if ticket.cost else "")
+                ns  = c1.selectbox("Update Status", statuses, index=statuses.index(ticket.status), key="maint_update_status")
+                nv  = c2.text_input("Vendor", value=ticket.vendor or "", key="maint_update_vendor")
+                nc  = st.text_input("Cost (SAR)", value=str(ticket.cost) if ticket.cost else "", key="maint_update_cost")
                 if st.button("💾 Save", type="primary"):
                     ticket.status = ns
                     ticket.vendor = nv or None
