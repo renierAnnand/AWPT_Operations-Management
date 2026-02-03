@@ -1340,7 +1340,7 @@ def page_admin():
 def main():
     # ── Page config ──
     st.set_page_config(
-        page_title="Staff Accommodation & Building Mgmt",
+        page_title="AWPT Operations Management Portal",
         page_icon="🏢",
         layout="wide",
         initial_sidebar_state="expanded"
@@ -1351,20 +1351,20 @@ def main():
         init_db()
         st.session_state["db_initialised"] = True
 
-    # ── Not logged in → login page ──
+    # ── Auto-login as Admin (login disabled for now) ──
     if not st.session_state.get("logged_in"):
-        page_login()
-        return
-
-    # ── Force-password banner ──
-    if st.session_state.get("force_pw_change"):
-        st.warning("⚠️  You are logged in with the **default admin password**.  "
-                   "Please go to **Admin** → Change Password before continuing.",
-                   icon="🔐")
+        st.session_state.update(
+            logged_in=True,
+            username="admin",
+            role="Admin",
+            user_id=1,
+            department=None,
+            force_pw_change=False,
+            current_page="Dashboard"
+        )
 
     # ── Sidebar navigation ──
-    st.sidebar.title("🏢 Accommodation Mgmt")
-    st.sidebar.caption(f"👤 {st.session_state['username']}  ({st.session_state['role']})")
+    st.sidebar.title("⚙️ AWPT Operations Mgmt")
     st.sidebar.divider()
 
     pages = ["Dashboard", "Buildings & Structure", "Employees",
@@ -1380,9 +1380,7 @@ def main():
             st.rerun()
 
     st.sidebar.divider()
-    if st.sidebar.button("🚪 Logout"):
-        st.session_state.clear()
-        st.rerun()
+    st.sidebar.caption("Login disabled — running as Admin")
 
     # ── Route ──
     page = st.session_state.get("current_page", "Dashboard")
